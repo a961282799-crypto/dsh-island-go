@@ -2,7 +2,7 @@
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的「灵动岛」在 **DSH Go**（Android App）里的原生形态。
 
-## 0.2.0：适配新版 DSH Go
+## 0.2.1：适配新版 DSH Go
 
 新版环境：App 1.9.0 · 引擎 0.3.0-rc.1 · 桥接 `dsh-go-bridge` 0.4.0。相对 0.1.2 改了四件事：
 
@@ -46,7 +46,7 @@
 dsh plugin --profile web add dsh-island-go
 ```
 
-或在 DSH Go 的 `设置 › 插件 › 插件市场` 里搜「灵动岛」，装 0.2.0 及以上（0.1.x 会被 0.3 引擎拒绝）。
+或在 DSH Go 的 `设置 › 插件 › 插件市场` 里搜「灵动岛」，装 0.2.1 及以上（0.1.x 会被 0.3 引擎拒绝）。
 
 从本地目录装（改代码时方便，装的是链接）：
 

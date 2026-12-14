@@ -2,7 +2,7 @@
 
 The [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) "dynamic island" as a **native plugin for DSH Go** (the Android app).
 
-## 0.2.0: adapted to the new DSH Go
+## 0.2.1: adapted to the new DSH Go
 
 Target environment: app 1.9.0 · engine 0.3.0-rc.1 · bridge `dsh-go-bridge` 0.4.0. Four changes since 0.1.2:
 
@@ -42,7 +42,7 @@ In the app's Terminal (on-device engine shell):
 dsh plugin --profile web add dsh-island-go
 ```
 
-Or search「灵动岛 / Island」in `Settings › Plugins › Marketplace` and install 0.2.0 or newer (0.1.x is refused by a 0.3 engine).
+Or search「灵动岛 / Island」in `Settings › Plugins › Marketplace` and install 0.2.1 or newer (0.1.x is refused by a 0.3 engine).
 
 Install from a local directory (a link, handy while editing):
 
