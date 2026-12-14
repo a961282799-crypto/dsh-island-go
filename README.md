@@ -84,9 +84,9 @@ dsh plugin --profile web add dsh-island-go
 
 ## 兼容性
 
-按 DSH Go 1.1.0 的原生插件协议（`package.json` 的 `dshGo` v1、`ctx.dshGo`、视图组件目录）与内置引擎 `r15-dsh0.2.2-rc.1` 的文档实现，`engines.dsh` 声明为 `>=0.2.2-rc.1 <0.3.0-0 || 0.3.0-rc.1`。
+按 DSH Go 1.1.0 的原生插件协议（`package.json` 的 `dshGo` v1、`ctx.dshGo`、视图组件目录）与内置引擎 `r15-dsh0.2.2-rc.1` 的文档实现，`engines.dsh` 声明为 `>=0.2.2-rc.1 <0.3.0-0 || 0.3.0-rc.1 || 0.3.0-rc.2`。
 
-0.3.0-rc.1 已在隔离的 Harness Web 宿主上验证插件加载；这不代表 Android 原生桥接已验证。不自动放行其他 0.3.0 版本。
+0.3.0-rc.1 和 0.3.0-rc.2 已在隔离的 Harness Web 宿主上验证插件加载；这不代表 Android 原生桥接已验证。不自动放行其他 0.3.0 版本。
 
 **尚未在真机上跑过**：状态条、面板、尾注三处的数据链路由单测覆盖（视图尺寸、绑定、清单一致性），但 App 端的实际渲染与桥接握手需要在装了桥接的主机上验证。发现问题请到 [issues](https://github.com/a961282799-crypto/dsh-island-go/issues)。
 

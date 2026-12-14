@@ -54,9 +54,9 @@ Override anything in `$DSH_HOME/dsh-island-go/prices.json` (CNY per 1M tokens, h
 
 ## Compatibility
 
-Written against the DSH Go 1.1.0 native plugin protocol (`dshGo` v1 in `package.json`, `ctx.dshGo`, the view component catalogue) and the bundled engine `r15-dsh0.2.2-rc.1`; `engines.dsh` is `>=0.2.2-rc.1 <0.3.0-0 || 0.3.0-rc.1`.
+Written against the DSH Go 1.1.0 native plugin protocol (`dshGo` v1 in `package.json`, `ctx.dshGo`, the view component catalogue) and the bundled engine `r15-dsh0.2.2-rc.1`; `engines.dsh` is `>=0.2.2-rc.1 <0.3.0-0 || 0.3.0-rc.1 || 0.3.0-rc.2`.
 
-Plugin loading was verified on an isolated Harness Web 0.3.0-rc.1 host. The Android bridge and other 0.3.0 versions are not covered by this check.
+Plugin loading was verified on isolated Harness Web 0.3.0-rc.1 and 0.3.0-rc.2 hosts. The Android bridge and other 0.3.0 versions are not covered by this check.
 
 **Not yet verified on a device**: the three slots' data paths are covered by unit tests (view budget, bindings, manifest consistency), but actual rendering and the bridge handshake need a host with the bridge installed. Please file an [issue](https://github.com/a961282799-crypto/dsh-island-go/issues) if something looks off.
 

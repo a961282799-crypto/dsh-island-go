@@ -54,8 +54,8 @@ test('strip 指向的面板存在', () => {
   }
 });
 
-test('保留 DSH Go 内置引擎范围，只额外放行已验证的 0.3.0-rc.1', () => {
-  assert.equal(pkg.engines.dsh, '>=0.2.2-rc.1 <0.3.0-0 || 0.3.0-rc.1');
+test('保留 DSH Go 内置引擎范围，只额外放行 0.3.0-rc.1 和 rc.2', () => {
+  assert.equal(pkg.engines.dsh, '>=0.2.2-rc.1 <0.3.0-0 || 0.3.0-rc.1 || 0.3.0-rc.2');
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.main, 'lib/index.js');
 });
