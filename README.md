@@ -2,21 +2,25 @@
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的「灵动岛」在 **DSH Go**（Android App）里的原生形态。
 
-> **本机修复版 0.1.2**（2026-11-22）。修了三件事：
-> 1. **模型识别不出来**：0.1.0 只从 `model/selection` / `assistant/attempt` 取模型名，但这两类事件在当前 Harness 里不带模型，面板就一直是「未知模型」。改成从 `assistant/message` 的 `message.source.model` 取（每次调用自己的模型），`request/header` 的 `header.config.model` 兜底。
-> 2. **费用一直是 ¥0.00**：模型为空 → 官方没有对应单价 → 估不出钱。模型能认出来以后按官方价正常估算；另外还有没定价的调用时不再写成 `¥0.00`，而是 `—` / `≈¥…`。
-> 3. **历史账本不会自愈**：旧账本 `usage.json` 记的是空模型、0 费用。现在账本带版本号（2），加载时发现旧版本会自动重新扫描会话日志补算；连日志都被删掉的会话，用当前默认模型补一个「约」价（`≈`）。
->
-> 另外按官方口径把中国法定节假日算进空闲时段（原版只按周一至周五判断），并把面板里「近 7 天」和「今日」两组数字分开标注。
->
-> **0.1.2 起，费用不再只认 DeepSeek 官方两个模型**：见下面「计费范围」。
+## 0.2.0：适配新版 DSH Go
+
+新版环境：App 1.9.0 · 引擎 0.3.0-rc.1 · 桥接 `dsh-go-bridge` 0.4.0。相对 0.1.2 改了四件事：
+
+1. **新版装不上**：0.1.2 的 `engines.dsh` 只声明到 `<0.3.0-0`，0.3 引擎会直接跳过本插件（诊断日志里是 `skipping profile bundle "dsh-island-go"`）。现在同时覆盖 0.2 与 0.3 两条线：`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0`。
+2. **上下文占用改问所属服务**：0.3 用 `tokenMeter.contextPressure(session)` 读；旧的 `sessionProjections.stateOf(session, 'contextPressure')` 已被标记弃用，现在只在没有 tokenMeter 的旧宿主上兜底，不再在 0.3 上碰它。
+3. **崩溃 / 重启后的收尾**：0.3 会给没收尾的轮次补一条 `turn/end { kind: 'interrupted' }`，现在按「已暂停」统计，不再算成出错。
+4. **多一个入口**：面板多挂一个 `chat.panel`，聊天页输入框上方的「插件」胶囊里也能直接打开；旧版 App 会忽略这个位置。
+
+装好或更新后要在 App 的「引擎」页重启一次引擎才会加载新版本。
+
+> 0.1.2 的本机修复（模型识别 / 费用 / 历史账本）：模型名改从 `assistant/message` 的 `message.source.model` 取；没定价的调用显示 `—` / `≈¥…` 而不是 `¥0.00`；旧账本带版本号并自动重扫补算；法定节假日算空闲时段；费用不再只认 DeepSeek 官方两个模型（见「计费范围」）。
 
 桌面版 [`dsh-island`](https://github.com/a961282799-crypto/dsh-island) 靠 Electron 画一个置顶悬浮窗；App 里不能开跨应用悬浮窗，所以这个包不画窗口，只把同一份引擎侧数据接到 App 的原生插槽上：
 
 | 插槽 | 位置 | 显示什么 |
 | --- | --- | --- |
 | `composer.strip` 状态条 | 输入框上方一行（≤ 24 字） | `思考中 · 上下文 38% · ¥0.42`；空闲时 `空闲 · 今日 ¥1.20` |
-| `panels` 面板 | 对话详情 › 插件页签、全部功能 | 状态、上下文占用进度、近 7 天 tokens 柱状图、今日 tokens / 输出 / 缓存命中 / 轮次、按模型的 tokens 与费用 |
+| `panels` 面板 | 对话详情 › 插件页签、全部功能、聊天页「插件」胶囊（`chat.panel`） | 状态、上下文占用进度、近 7 天 tokens 柱状图、今日 tokens / 输出 / 缓存命中 / 轮次、按模型的 tokens 与费用 |
 | `turn.note` 尾注 | 每轮脚注末尾 | 这一轮的估算费用，如 `¥0.02` |
 
 面板里的「复制摘要」把同一份数字写成几行文字放进剪贴板。
@@ -42,7 +46,15 @@
 dsh plugin --profile web add dsh-island-go
 ```
 
-或在 DSH Go 的 `设置 › 插件 › 插件市场` 里搜「灵动岛」。装上即生效，不用重启（App 会重新拉一次清单）。
+或在 DSH Go 的 `设置 › 插件 › 插件市场` 里搜「灵动岛」，装 0.2.0 及以上（0.1.x 会被 0.3 引擎拒绝）。
+
+从本地目录装（改代码时方便，装的是链接）：
+
+```sh
+dsh plugin --profile web add "$PWD"   # 在仓库目录里执行
+```
+
+装完要在 App 的「引擎」页重启一次引擎，插件才会进到运行中的引擎里；之后改 `lib/` 里的代码也要重启引擎，改清单 `package.json` 则会自动重读。
 
 远程主机（SSH / 中转）没有 dsh-go 桥接：那里只累积账本，状态条与面板不会出现。
 
@@ -84,9 +96,12 @@ dsh plugin --profile web add dsh-island-go
 
 ## 兼容性
 
-按 DSH Go 1.1.0 的原生插件协议（`package.json` 的 `dshGo` v1、`ctx.dshGo`、视图组件目录）与内置引擎 `r15-dsh0.2.2-rc.1` 的文档实现，`engines.dsh` 声明为 `>=0.2.2-rc.1 <0.3.0-0`。
+按 DSH Go 的原生插件协议 v1（`package.json` 的 `dshGo`、`ctx.dshGo`、视图组件目录）实现，`engines.dsh` 同时覆盖两条引擎线：
 
-**尚未在真机上跑过**：状态条、面板、尾注三处的数据链路由单测覆盖（视图尺寸、绑定、清单一致性），但 App 端的实际渲染与桥接握手需要在装了桥接的主机上验证。发现问题请到 [issues](https://github.com/a961282799-crypto/dsh-island-go/issues)。
+- 0.2：`r15-dsh0.2.2-rc.1`（App 1.1.x 那代内置引擎），上下文压力走旧的 `sessionProjections`。
+- 0.3：`r16-dsh0.3.0-rc.1`（App 1.9.0，桥接 `dsh-go-bridge` 0.4.0），上下文压力走 `tokenMeter.contextPressure`。
+
+已在真机上用一台独立的 0.3.0-rc.1 引擎验证：版本门通过（`dsh --dump-config` 不再跳过），引擎启动后插件以 `state: ok` 挂载，桥接返回的 `/dsh-go/v1/contributions`、`/dsh-go/v1/views`（面板视图与数据）和面板「复制摘要」的 `invoke` 都正常，日志里没有插件报错。另外自带的 `check.mjs --load` 与 50 项单测通过。状态条与尾注走 WebSocket 实时流，请在重启引擎后到 App 里看一眼最终渲染。发现问题请到 [issues](https://github.com/a961282799-crypto/dsh-island-go/issues)。
 
 ## 开发
 

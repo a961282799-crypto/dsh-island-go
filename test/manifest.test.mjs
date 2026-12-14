@@ -54,8 +54,21 @@ test('strip 指向的面板存在', () => {
   }
 });
 
-test('兼容范围与 DSH Go 内置引擎（0.2.2-rc.1）相符', () => {
-  assert.equal(pkg.engines.dsh, '>=0.2.2-rc.1 <0.3.0-0');
+test('兼容范围同时覆盖 0.2 与 0.3 两条引擎线', () => {
+  assert.equal(pkg.engines.dsh, '>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0');
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.main, 'lib/index.js');
+});
+
+test('dshGo 清单仍是协议 v1，图标与中文标题在上限内', () => {
+  assert.equal(pkg.dshGo.v, 1);
+  assert.ok(Array.from(pkg.dshGo.title.zh).length <= 24);
+  assert.match(pkg.dshGo.icon, /^[a-z][a-z0-9-]{0,31}$/);
+});
+
+test('面板同时挂在对话详情、全部功能与聊天页插件胶囊（App 1.9 的 chat.panel）', () => {
+  const [island] = pkg.dshGo.contributes.panels;
+  assert.deepEqual(island.placement, ['session.tab', 'features', 'chat.panel']);
+  const allowed = new Set(['session.tab', 'features', 'chat.panel', 'plugin']);
+  for (const place of island.placement) assert.ok(allowed.has(place), `未知位置 ${place}`);
 });

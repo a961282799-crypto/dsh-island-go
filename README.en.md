@@ -2,12 +2,23 @@
 
 The [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) "dynamic island" as a **native plugin for DSH Go** (the Android app).
 
+## 0.2.0: adapted to the new DSH Go
+
+Target environment: app 1.9.0 · engine 0.3.0-rc.1 · bridge `dsh-go-bridge` 0.4.0. Four changes since 0.1.2:
+
+1. **It would not install any more.** 0.1.2 declared `engines.dsh` up to `<0.3.0-0`, so a 0.3 engine skipped the plugin outright (`skipping profile bundle "dsh-island-go"` in the diagnostics log). Both lines are covered now: `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0`.
+2. **Context pressure reads the owning service.** 0.3 uses `tokenMeter.contextPressure(session)`; `sessionProjections.stateOf(session, 'contextPressure')` is deprecated and is only kept as a fallback for hosts without a token meter.
+3. **Crash / restart closers.** 0.3 appends `turn/end { kind: 'interrupted' }` to turns it has to close after a restart; those now count as "paused" instead of an error.
+4. **One more entry point.** The panel also declares `chat.panel`, so it opens from the plugin chip above the composer; older apps ignore that placement.
+
+Restart the engine once from the app's Engine page after installing or updating.
+
 The desktop plugin [`dsh-island`](https://github.com/a961282799-crypto/dsh-island) draws an always-on-top Electron window. An app cannot host a cross-app floating window, so this package draws nothing: it feeds the same engine-side data into the app's native slots.
 
 | Slot | Where | What |
 | --- | --- | --- |
 | `composer.strip` | one line above the composer (≤ 24 chars) | `Thinking · Context 38% · ¥0.42`, idle: `Idle · Today ¥1.20` |
-| `panels` | chat details › Plugins, All features | state, context progress, 7-day token bars, today's tokens / output / cache hits / turns, tokens and cost per model |
+| `panels` | chat details › Plugins, All features, the plugin chip above the composer (`chat.panel`) | state, context progress, 7-day token bars, today's tokens / output / cache hits / turns, tokens and cost per model |
 | `turn.note` | end of each turn's footnote | that turn's estimated cost, e.g. `¥0.02` |
 
 "Copy summary" on the panel puts the same numbers on the clipboard as plain text.
@@ -31,7 +42,15 @@ In the app's Terminal (on-device engine shell):
 dsh plugin --profile web add dsh-island-go
 ```
 
-Or search「灵动岛 / Island」in `Settings › Plugins › Marketplace`. Takes effect without a restart.
+Or search「灵动岛 / Island」in `Settings › Plugins › Marketplace` and install 0.2.0 or newer (0.1.x is refused by a 0.3 engine).
+
+Install from a local directory (a link, handy while editing):
+
+```sh
+dsh plugin --profile web add "$PWD"   # run inside the repo
+```
+
+Restart the engine once from the app's Engine page so the running engine picks it up; later edits to `lib/` also need an engine restart, while manifest (`package.json`) changes are re-read automatically.
 
 Remote hosts (SSH / relay) have no dsh-go bridge: there the ledger still accumulates, but the strip and panel do not appear.
 
@@ -54,9 +73,12 @@ Override anything in `$DSH_HOME/dsh-island-go/prices.json` (CNY per 1M tokens, h
 
 ## Compatibility
 
-Written against the DSH Go 1.1.0 native plugin protocol (`dshGo` v1 in `package.json`, `ctx.dshGo`, the view component catalogue) and the bundled engine `r15-dsh0.2.2-rc.1`; `engines.dsh` is `>=0.2.2-rc.1 <0.3.0-0`.
+Written against the native plugin protocol v1 (`dshGo` in `package.json`, `ctx.dshGo`, the view component catalogue). `engines.dsh` covers both engine lines:
 
-**Not yet verified on a device**: the three slots' data paths are covered by unit tests (view budget, bindings, manifest consistency), but actual rendering and the bridge handshake need a host with the bridge installed. Please file an [issue](https://github.com/a961282799-crypto/dsh-island-go/issues) if something looks off.
+- 0.2: `r15-dsh0.2.2-rc.1` (the engine bundled with app 1.1.x); context pressure via `sessionProjections`.
+- 0.3: `r16-dsh0.3.0-rc.1` (app 1.9.0, bridge `dsh-go-bridge` 0.4.0); context pressure via `tokenMeter.contextPressure`.
+
+Verified on a device against a separate 0.3.0-rc.1 engine: the version gate passes (`dsh --dump-config` no longer skips the plugin), the plugin mounts with `state: ok`, `/dsh-go/v1/contributions`, `/dsh-go/v1/views` (panel view and data) and the panel's "Copy summary" `invoke` all answer correctly, and the engine log shows no plugin errors. The bundled `check.mjs --load` and all 50 unit tests pass as well. The strip and turn note are delivered over the WebSocket stream; look at them in the app after restarting the engine. Please file an [issue](https://github.com/a961282799-crypto/dsh-island-go/issues) if something looks off.
 
 ## License
 

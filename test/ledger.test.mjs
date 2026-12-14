@@ -66,6 +66,18 @@ test('中断的轮次记为 paused，不计入 completed', () => {
   assert.equal(week.sessions[0].items[0].state, 'paused');
 });
 
+// 崩溃或引擎重启后，宿主会给没收尾的轮次补一条 turn/end { kind: 'interrupted' }。
+test('宿主补写的 interrupted 收尾也算 paused，不写成 error', () => {
+  const ledger = new UsageLedger({ now: () => T + 5000 });
+  ledger.ingest('s1', { seq: 1, time: T, type: 'turn/start', data: { turn: 1 } });
+  ledger.ingest('s1', { seq: 2, time: T + 1, type: 'assistant/message', data: { usage } });
+  ledger.ingest('s1', { seq: 3, time: T + 2, type: 'turn/end', data: { reason: { kind: 'interrupted' } } });
+  const week = ledger.stats('7d');
+  assert.equal(week.sessions[0].items[0].state, 'paused');
+  assert.equal(week.totals.completed, 0);
+  assert.equal(week.totals.turns, 1);
+});
+
 // —— 回归：模型名只出现在 assistant/message 的 message.source 里（0.1.0 的 bug）——
 const turnWithSource = (model, extra = []) => [
   { seq: 1, time: T, type: 'turn/start', data: { turn: 1 } },
